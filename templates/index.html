@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FX Convert</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --ink: #1a1410;
+            --paper: #f5f0e8;
+            --cream: #ede8dc;
+            --gold: #b8860b;
+            --gold-light: #d4a017;
+            --gold-pale: #f0e4b8;
+            --rust: #8b3a2a;
+            --muted: #8a7f6e;
+            --border: #d4c9b0;
+        }
+
+        body {
+            background: var(--paper);
+            color: var(--ink);
+            font-family: 'Crimson Pro', Georgia, serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before, body::after {
+            content: '';
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            border: 1px solid var(--border);
+            opacity: 0.5;
+        }
+        body::before { top: -100px; left: -100px; border-radius: 50%; }
+        body::after  { bottom: -100px; right: -100px; border-radius: 50%; }
+
+        .grain {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0.3;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            animation: riseIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .masthead {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .masthead-line {
+            flex: 1;
+            height: 1px;
+        }
+        .masthead-line:first-child { background: linear-gradient(90deg, transparent, var(--gold)); }
+        .masthead-line:last-child  { background: linear-gradient(90deg, var(--gold), transparent); }
+
+        .masthead-icon { font-size: 1rem; color: var(--gold); }
+
+        h1 {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 3.4rem;
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: -0.02em;
+            line-height: 1;
+        }
+
+        .subtitle {
+            font-size: 0.7rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-top: 0.6rem;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 2.5rem;
+            box-shadow: 0 1px 2px rgba(26,20,16,.04), 0 8px 30px rgba(26,20,16,.08), 0 30px 80px rgba(26,20,16,.06);
+            animation: riseIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+            position: relative;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 2rem; right: 2rem;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+
+        .field { margin-bottom: 1.5rem; }
+
+        .field label {
+            display: block;
+            font-size: 0.68rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            background: var(--paper);
+            border: 1px solid var(--border);
+            border-radius: 2px;
+            color: var(--ink);
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.25rem;
+            padding: 0.8rem 1rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            appearance: none;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px var(--gold-pale);
+        }
+
+        .field select {
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%238a7f6e' d='M5 6L0 0h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-color: var(--paper);
+            padding-right: 2.5rem;
+        }
+
+        .currency-row {
+            display: grid;
+            grid-template-columns: 1fr 44px 1fr;
+            gap: 0.75rem;
+            align-items: end;
+            margin-bottom: 1.5rem;
+        }
+        .currency-row .field { margin: 0; }
+
+        .swap-btn {
+            background: var(--cream);
+            border: 1px solid var(--border);
+            border-radius: 2px;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 1rem;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .swap-btn:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            transform: rotate(180deg);
+            background: var(--gold-pale);
+        }
+
+        .convert-btn {
+            width: 100%;
+            background: var(--ink);
+            border: none;
+            border-radius: 2px;
+            color: var(--paper);
+            cursor: pointer;
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1rem;
+            font-style: italic;
+            letter-spacing: 0.05em;
+            padding: 1rem;
+            transition: all 0.25s;
+            position: relative;
+            overflow: hidden;
+        }
+        .convert-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--rust) 100%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .convert-btn:hover::before { opacity: 1; }
+        .convert-btn span { position: relative; z-index: 1; }
+        .convert-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(184,134,11,0.3); }
+        .convert-btn:active { transform: translateY(0); }
+
+        .result {
+            margin-top: 1.5rem;
+            padding: 2rem;
+            background: var(--ink);
+            border-radius: 2px;
+            text-align: center;
+            display: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .result::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 1.5rem; right: 1.5rem;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+        .result.show { display: block; animation: riseIn 0.4s cubic-bezier(0.16,1,0.3,1) both; }
+
+        .from-line {
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: #5a5040;
+            margin-bottom: 0.75rem;
+        }
+
+        .result-amount {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--gold-light);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .currency-label {
+            font-size: 0.7rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: #5a5040;
+        }
+
+        .result.error .result-amount {
+            font-size: 1.1rem;
+            color: #c0735a;
+            font-style: italic;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.68rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--muted);
+            animation: riseIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+        }
+        footer span { color: var(--gold); }
+
+        @keyframes riseIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="grain"></div>
+    <div class="wrapper">
+        <header>
+            <div class="masthead">
+                <div class="masthead-line"></div>
+                <div class="masthead-icon">◆</div>
+                <div class="masthead-line"></div>
+            </div>
+            <h1>FX Convert</h1>
+            <p class="subtitle">Live Foreign Exchange</p>
+        </header>
+
+        <div class="card">
+            <div class="field">
+                <label>Amount</label>
+                <input type="number" id="amount" placeholder="100.00" min="0" step="any" value="100">
+            </div>
+
+            <div class="currency-row">
+                <div class="field">
+                    <label>From</label>
+                    <select id="from">
+                        {% for c in currencies %}
+                        <option value="{{ c.code }}" {% if c.code == 'GBP' %}selected{% endif %}>
+                            {{ c.code }} — {{ c.symbol }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button class="swap-btn" onclick="swap()" title="Swap">⇄</button>
+
+                <div class="field">
+                    <label>To</label>
+                    <select id="to">
+                        {% for c in currencies %}
+                        <option value="{{ c.code }}" {% if c.code == 'USD' %}selected{% endif %}>
+                            {{ c.code }} — {{ c.symbol }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <button class="convert-btn" id="convertBtn" onclick="convert()">
+                <span>Convert</span>
+            </button>
+
+            <div class="result" id="result">
+                <div class="from-line" id="fromLine"></div>
+                <div class="result-amount" id="resultAmount"></div>
+                <div class="currency-label" id="currencyLabel"></div>
+            </div>
+        </div>
+
+        <footer>Rates refresh hourly &nbsp;<span>◆</span>&nbsp; Base: GBP</footer>
+    </div>
+
+    <script>
+        async function convert() {
+            const amount = document.getElementById("amount").value;
+            const from   = document.getElementById("from").value;
+            const to     = document.getElementById("to").value;
+            const btnSpan = document.getElementById("convertBtn").querySelector("span");
+
+            if (!amount || amount <= 0) { showResult(null, "Please enter a valid amount"); return; }
+
+            btnSpan.textContent = "Converting…";
+
+            try {
+                const res  = await fetch(`/convert?amount=${amount}&from=${from}&to=${to}`);
+                const data = await res.json();
+                data.error ? showResult(null, data.error) : showResult(data);
+            } catch(e) {
+                showResult(null, "Connection error");
+            }
+
+            btnSpan.textContent = "Convert";
+        }
+
+        function showResult(data, error = null) {
+            const box    = document.getElementById("result");
+            const amt    = document.getElementById("resultAmount");
+            const from   = document.getElementById("fromLine");
+            const label  = document.getElementById("currencyLabel");
+
+            box.classList.remove("error", "show");
+            void box.offsetWidth;
+            box.classList.add("show");
+
+            if (error) {
+                box.classList.add("error");
+                from.textContent  = "";
+                amt.textContent   = error;
+                label.textContent = "";
+            } else {
+                from.textContent  = `${data.from_symbol}${Number(data.amount).toLocaleString()} ${data.from} equals`;
+                amt.textContent   = `${data.symbol}${Number(data.result).toLocaleString()}`;
+                label.textContent = data.to;
+            }
+        }
+
+        function swap() {
+            const f = document.getElementById("from");
+            const t = document.getElementById("to");
+            [f.value, t.value] = [t.value, f.value];
+        }
+
+        document.getElementById("amount").addEventListener("keydown", e => {
+            if (e.key === "Enter") convert();
+        });
+    </script>
+</body>
+</html>
